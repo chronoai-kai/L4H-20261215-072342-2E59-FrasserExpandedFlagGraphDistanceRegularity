@@ -15,9 +15,9 @@
       "state": "preparing",
       "target_digest": "a4ab7ee0d2a0f21309471aa5fa7a73531ab90a6d94476ad01d7fad4781d9f563",
       "source": {
-        "revision": "7e8f1db38780f8d0af4c7b8d05f9287d689d2128",
+        "revision": "8a0ea639921ac1e0061778da35ad7ed5d85ed49b",
         "path": "README.md",
-        "sha256": "25e08dbc04ef893b4b8919095acd3ae8dfd1d9da946cbb9f25120aaeb1e27a26",
+        "sha256": "32cf33a00e86d9d570a3f79061903143aace398d97796adab51249bd30eaf503",
         "authors": [
           "Carlos E. Frasser"
         ],
