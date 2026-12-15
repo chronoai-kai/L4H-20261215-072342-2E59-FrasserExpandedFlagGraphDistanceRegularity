@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-072342-2E59-FrasserExpandedFlagGraphDistanceRegularity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "a4ab7ee0d2a0f21309471aa5fa7a73531ab90a6d94476ad01d7fad4781d9f563",
+      "source": {
+        "revision": "7e8f1db38780f8d0af4c7b8d05f9287d689d2128",
+        "path": "README.md",
+        "sha256": "25e08dbc04ef893b4b8919095acd3ae8dfd1d9da946cbb9f25120aaeb1e27a26",
+        "authors": [
+          "Carlos E. Frasser"
+        ],
+        "locator": "Section 6.4, fourth item, printed and PDF page 20.",
+        "prior_credit": "Carlos E. Frasser gives the construction in Definition 3.1 and poses this classification question in Section 6.4."
+      },
+      "reading": {
+        "en": {
+          "statement": "For every design $\\mathcal D$ satisfying the assumptions below and every $K\\ge 1$, is the expanded flag graph $G_K(\\mathcal D)$ distance-regular?",
+          "title": "Distance regularity of Frasser’s expanded flag graphs",
+          "value": "This asks whether the regular graphs obtained from the design construction also have intersection numbers determined by vertex distance."
+        },
+        "zh": {
+          "statement": "对每个满足下列条件的设计 $\\mathcal D$ 和每个 $K\\ge 1$，其展开旗图 $G_K(\\mathcal D)$ 是否都是距离正则图？",
+          "title": "Frasser 展开旗图的距离正则性",
+          "value": "这项判定检验设计展开得到的正则图是否还具有由顶点间距离决定的交数。"
+        }
+      }
+    }
+  }
 }
