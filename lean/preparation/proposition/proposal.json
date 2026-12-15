@@ -1,0 +1,219 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every design $\\mathcal D$ satisfying the assumptions below and every $K\\ge 1$, is the expanded flag graph $G_K(\\mathcal D)$ distance-regular?",
+      "id": "source-and-universal-claim",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →\n    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →\n    (∀ b : B, Nat.card {p : P // I p b} = k) →\n    0 < K →\n    frasserIsDistanceRegular (frasserExpandedFlagGraph I K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The design $\\mathcal D$ is a finite nonempty symmetric $2$-$(v,k,1)$ balanced incomplete block design with $k\\ge 3$.",
+      "id": "finite-nonempty-symmetric-design",
+      "lean_fragment": "  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each pair of distinct points lies in exactly one block,",
+      "id": "unique-block-per-pair",
+      "lean_fragment": "    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The design $\\mathcal D$ is a finite nonempty symmetric $2$-$(v,k,1)$ balanced incomplete block design with $k\\ge 3$. Each pair of distinct points lies in exactly one block, and every block contains $k$ points. Symmetry gives $v=b$ and hence $r=k$ and $v=k(k-1)+1$.",
+      "id": "block-size-and-derived-parameters",
+      "lean_fragment": "  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →\n    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →\n    (∀ b : B, Nat.card {p : P // I p b} = k) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $K\\ge 1$ be an integer. Replace each point $p$ by a $K$-vertex clique $C_p$. A flag vertex is an incident pair $(p,B)$.",
+      "id": "clones-and-flags",
+      "lean_fragment": "abbrev FrasserFlag {P : Type u} {B : Type v} (I : P → B → Prop) :=\n  {f : P × B // I f.1 f.2}\n\nabbrev FrasserExpandedFlagVertex {P : Type u} {B : Type v} (I : P → B → Prop) (K : ℕ) :=\n  (P × Fin K) ⊕ FrasserFlag I",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Distinct vertices of a point clique are adjacent,",
+      "id": "within-point-clique",
+      "lean_fragment": "  | .inl x, .inl y => x.1 = y.1 ∧ x ≠ y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "every vertex of $C_p$ is adjacent to the flag $(p,B)$,",
+      "id": "clone-to-incident-flag",
+      "lean_fragment": "  | .inl x, .inr f => x.1 = f.val.1\n  | .inr f, .inl x => x.1 = f.val.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and distinct flags in the same block are adjacent.",
+      "id": "within-block-flag-clique",
+      "lean_fragment": "  | .inr f, .inr g => f.val.2 = g.val.2 ∧ f ≠ g",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "These three rules give the full edge set.",
+      "id": "simple-graph-and-full-edge-set",
+      "lean_fragment": "abbrev frasserExpandedFlagAdj {P : Type u} {B : Type v} {I : P → B → Prop} {K : ℕ} :\n    FrasserExpandedFlagVertex I K → FrasserExpandedFlagVertex I K → Prop\n  | .inl x, .inl y => x.1 = y.1 ∧ x ≠ y\n  | .inl x, .inr f => x.1 = f.val.1\n  | .inr f, .inl x => x.1 = f.val.1\n  | .inr f, .inr g => f.val.2 = g.val.2 ∧ f ≠ g\n\nabbrev frasserExpandedFlagGraph {P : Type u} {B : Type v} (I : P → B → Prop) (K : ℕ) :\n    SimpleGraph (FrasserExpandedFlagVertex I K) where\n  Adj := frasserExpandedFlagAdj\n  symm := ⟨by\n    rintro (x | f) (y | g) h\n    · exact ⟨h.1.symm, h.2.symm⟩\n    · exact h\n    · exact h\n    · exact ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨by rintro (x | f) h <;> exact h.2 rfl⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Distance regularity means that the graph is connected",
+      "id": "connected-distance-geodesics-and-degree",
+      "lean_fragment": "def frasserIsDistanceRegular {V : Type w} (G : SimpleGraph V) : Prop :=\n  G.Connected ∧\n    ∃ intersectionNumbers : ℕ → ℕ → ℕ → ℕ,\n      ∀ (x y : V) (i j : ℕ),\n        Nat.card {z : V // G.dist x z = i ∧ G.dist y z = j} =\n          intersectionNumbers i j (G.dist x y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Distance regularity means that the graph is connected and, for all vertices $x,y$ and nonnegative integers $i,j$, $|\\{z:d(x,z)=i,\\ d(y,z)=j\\}|$ depends only on $i,j$ and $d(x,y)$.",
+      "id": "uniform-intersection-numbers",
+      "lean_fragment": "def frasserIsDistanceRegular {V : Type w} (G : SimpleGraph V) : Prop :=\n  G.Connected ∧\n    ∃ intersectionNumbers : ℕ → ℕ → ℕ → ℕ,\n      ∀ (x y : V) (i j : ℕ),\n        Nat.card {z : V // G.dist x z = i ∧ G.dist y z = j} =\n          intersectionNumbers i j (G.dist x y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every design $\\mathcal D$ satisfying the assumptions below and every $K\\ge 1$, is the expanded flag graph $G_K(\\mathcal D)$ distance-regular?",
+      "id": "counterexample-and-boundaries",
+      "lean_fragment": "def frasserIsDistanceRegular {V : Type w} (G : SimpleGraph V) : Prop :=\n  G.Connected ∧\n    ∃ intersectionNumbers : ℕ → ℕ → ℕ → ℕ,\n      ∀ (x y : V) (i j : ℕ),\n        Nat.card {z : V // G.dist x z = i ∧ G.dist y z = j} =\n          intersectionNumbers i j (G.dist x y)\n\n/-- The affirmative claim in Frasser, §6.4, fourth bullet. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →\n    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →\n    (∀ b : B, Nat.card {p : P // I p b} = k) →\n    0 < K →\n    frasserIsDistanceRegular (frasserExpandedFlagGraph I K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对每个满足下列条件的设计 $\\mathcal D$ 和每个 $K\\ge 1$，其展开旗图 $G_K(\\mathcal D)$ 是否都是距离正则图？",
+      "id": "source-and-universal-claim-zh",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →\n    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →\n    (∀ b : B, Nat.card {p : P // I p b} = k) →\n    0 < K →\n    frasserIsDistanceRegular (frasserExpandedFlagGraph I K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "设计 $\\mathcal D$ 为有限非空的对称 $2$-$(v,k,1)$ 平衡不完全区组设计，$k\\ge 3$。",
+      "id": "finite-nonempty-symmetric-design-zh",
+      "lean_fragment": "  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "任意两个不同点恰有一个公共区组，",
+      "id": "unique-block-per-pair-zh",
+      "lean_fragment": "    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "设计 $\\mathcal D$ 为有限非空的对称 $2$-$(v,k,1)$ 平衡不完全区组设计，$k\\ge 3$。任意两个不同点恰有一个公共区组，每个区组含 $k$ 个点。对称性给出 $v=b$，从而 $r=k$、$v=k(k-1)+1$。",
+      "id": "block-size-and-derived-parameters-zh",
+      "lean_fragment": "  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →\n    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →\n    (∀ b : B, Nat.card {p : P // I p b} = k) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "每个点 $p$ 被替换为有 $K$ 个顶点的团 $C_p$。旗顶点是关联对 $(p,B)$。",
+      "id": "clones-and-flags-zh",
+      "lean_fragment": "abbrev FrasserFlag {P : Type u} {B : Type v} (I : P → B → Prop) :=\n  {f : P × B // I f.1 f.2}\n\nabbrev FrasserExpandedFlagVertex {P : Type u} {B : Type v} (I : P → B → Prop) (K : ℕ) :=\n  (P × Fin K) ⊕ FrasserFlag I",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "同一点团的不同顶点相邻，",
+      "id": "within-point-clique-zh",
+      "lean_fragment": "  | .inl x, .inl y => x.1 = y.1 ∧ x ≠ y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$C_p$ 的每个顶点都与旗 $(p,B)$ 相邻，",
+      "id": "clone-to-incident-flag-zh",
+      "lean_fragment": "  | .inl x, .inr f => x.1 = f.val.1\n  | .inr f, .inl x => x.1 = f.val.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "同一区组的不同旗相邻。",
+      "id": "within-block-flag-clique-zh",
+      "lean_fragment": "  | .inr f, .inr g => f.val.2 = g.val.2 ∧ f ≠ g",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "边集由这三类组成。",
+      "id": "simple-graph-and-full-edge-set-zh",
+      "lean_fragment": "abbrev frasserExpandedFlagAdj {P : Type u} {B : Type v} {I : P → B → Prop} {K : ℕ} :\n    FrasserExpandedFlagVertex I K → FrasserExpandedFlagVertex I K → Prop\n  | .inl x, .inl y => x.1 = y.1 ∧ x ≠ y\n  | .inl x, .inr f => x.1 = f.val.1\n  | .inr f, .inl x => x.1 = f.val.1\n  | .inr f, .inr g => f.val.2 = g.val.2 ∧ f ≠ g\n\nabbrev frasserExpandedFlagGraph {P : Type u} {B : Type v} (I : P → B → Prop) (K : ℕ) :\n    SimpleGraph (FrasserExpandedFlagVertex I K) where\n  Adj := frasserExpandedFlagAdj\n  symm := ⟨by\n    rintro (x | f) (y | g) h\n    · exact ⟨h.1.symm, h.2.symm⟩\n    · exact h\n    · exact h\n    · exact ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨by rintro (x | f) h <;> exact h.2 rfl⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "距离正则性要求图连通",
+      "id": "connected-distance-geodesics-and-degree-zh",
+      "lean_fragment": "def frasserIsDistanceRegular {V : Type w} (G : SimpleGraph V) : Prop :=\n  G.Connected ∧\n    ∃ intersectionNumbers : ℕ → ℕ → ℕ → ℕ,\n      ∀ (x y : V) (i j : ℕ),\n        Nat.card {z : V // G.dist x z = i ∧ G.dist y z = j} =\n          intersectionNumbers i j (G.dist x y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "距离正则性要求图连通，且对任意顶点 $x,y$ 和非负整数 $i,j$，$|\\{z:d(x,z)=i,\\ d(y,z)=j\\}|$ 只依赖于 $i,j$ 及 $d(x,y)$。",
+      "id": "uniform-intersection-numbers-zh",
+      "lean_fragment": "def frasserIsDistanceRegular {V : Type w} (G : SimpleGraph V) : Prop :=\n  G.Connected ∧\n    ∃ intersectionNumbers : ℕ → ℕ → ℕ → ℕ,\n      ∀ (x y : V) (i j : ℕ),\n        Nat.card {z : V // G.dist x z = i ∧ G.dist y z = j} =\n          intersectionNumbers i j (G.dist x y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $K\\ge 1$ be an integer.",
+      "id": "positive-clique-size-en",
+      "lean_fragment": "    0 < K →\n    frasserIsDistanceRegular (frasserExpandedFlagGraph I K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$K\\ge 1$ 为整数。",
+      "id": "positive-clique-size-zh",
+      "lean_fragment": "    0 < K →\n    frasserIsDistanceRegular (frasserExpandedFlagGraph I K)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8a0ea639921ac1e0061778da35ad7ed5d85ed49b",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target expresses the universal affirmative claim over finite symmetric designs and every positive expansion size. An independent count of common neighbors of adjacent vertices gives a negative answer for each permitted design and size. The cases of one clone and multiple clones use different pairs of edge types.",
+      "credit": "Carlos E. Frasser poses the question in the fourth unnumbered item of §6.4 of From Projective Planes to Symmetric Designs: Regular K-Geodetic Graphs via Clique-Expansion of Flag Graphs (2026). Definition 3.1 gives the expansion, and §1.3 presents the Fano instance. [arXiv:2612.17499v1, p. 20](https://arxiv.org/pdf/2612.17499v1#page=20)",
+      "motivation": "Frasser’s expansion gives connected regular graphs of diameter four with prescribed shortest-path multiplicity. The fourth item in section six point four asks whether the intersection counts depend only on vertex distance.",
+      "statement": "For every design $\\mathcal D$ satisfying the assumptions below and every $K\\ge 1$, is the expanded flag graph $G_K(\\mathcal D)$ distance-regular?",
+      "title": "Distance regularity of Frasser’s expanded flag graphs"
+    },
+    "zh": {
+      "contribution": "Lean 固定全称肯定式，涵盖所有合格的有限对称设计及任意正的展开大小。独立评审比较相邻顶点的共同邻点数，对每个合格设计和展开大小均给出负答。单克隆与多克隆两种情况下分别选用相应的边类。",
+      "credit": "Carlos E. Frasser 在 2026 年论文第 6.4 节第四个未编号条目提出距离正则性问题。定义 3.1 给出展开构造，第 1.3 节列出 Fano 平面实例。[arXiv:2612.17499v1，第 20 页](https://arxiv.org/pdf/2612.17499v1#page=20)",
+      "motivation": "Frasser 的展开构造给出直径为四且最短路最大重数可指定的连通正则图。第六节第四小节的第四条询问这些图的交数是否由顶点间的距离决定。",
+      "statement": "对每个满足下列条件的设计 $\\mathcal D$ 和每个 $K\\ge 1$，其展开旗图 $G_K(\\mathcal D)$ 是否都是距离正则图？",
+      "title": "Frasser 展开旗图的距离正则性"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-072342-2E59-FrasserExpandedFlagGraphDistanceRegularity",
+  "review_scope": {
+    "boundary_cases": "K=1 恢复基底图，保留点旗边和同块旗边。K≥2 出现点团内边；K=k−1 时混合边与同块旗边计数相同，仍可比较团内边。K=0 和 k<3 不满足前件。x=y、半径零、未实现的距离及超过直径的半径均由交数的全域定义覆盖。",
+    "correspondence": {
+      "conclusion": "给定一个设计和 K，要求图连通并有一个函数给出所有端点对的交数。每种允许的展开均连通。相邻端点的三类公共邻点数为 K−1、k−2 和 K−2+k，最后一个用于 K≥2。K=1 时比较第一、二类，K≥2 时比较第一、三类，所得不同数值均对应同一输入 (1,1,1)。",
+      "correspondence": "克隆 (p,i) 送到原文编号 p^(i.val+1)，旗保持关联对，两个分支分别有逆映射。三类边由同点异索引、克隆点等于旗点、同块异旗逐一判定，所以双射保持全部邻接。它传递路径及路径长度，继而传递距离球面和交数。英文与中文的实质条件逐字落在 README 对应行，25 个连续 Lean 片段分别展示所在定义或量词。",
+      "definitions": "有限展开图的两类顶点分别是点克隆和满足 I 的旗。任意顶点的开邻域由定义 3.1 的三类边穷尽。第 17、43 行所用交数是有限两个距离球面的交集基数。它与度和最短路重数是三个不同计数，后两者按定理 4.1 得到 k+K−1 和 K。",
+      "hypotheses": "取任意有限非空对称 2-(v,k,1) BIBD 及任意正整数 K。Lean 对区组有限、点有限非空、等基数、块大小和不同点对唯一共块逐项量化。对固定 p 按含 p 的区组把其他点分组得 r_p(k−1)=v−1，全旗双计数得 vr=bk。v=b>0 允许消去 v，故 r=k 并得到 v=k(k−1)+1。",
+      "reviewer": "site-review-rIbobVrveqhJJm-r6dXH-og7G-GgODB573BbfZXhq08",
+      "scope": "印刷及 PDF 第 20 页 §6.4 有四个未编号条目，paper.txt 第 963–967 行逐字如下。\n第一条 “Every regular trigeodetic graph is a clique expansion of a projective-plane flag graph.” 量化任意正则三测地线图，询问是否同构于某个射影平面旗图的团展开。§6.2 中三测地线构造取 K=3，定义 1.1 的三测地线性为至多三条。本次录入范围在第四条。\n第二条 “Every regular 𝐾-geodetic graph has a BIBD representation.” 量化任意正则 K-测地线图，询问是否存在 BIBD 表示。原句只指定存在一种表示。本次录入范围在第四条。\n第三条 “The constructed graphs exhaust all possible regular graphs with the same degree and\n        geodesic multiplicity.” 比较同度与同最短路重数的所有正则图，询问构造是否穷尽。构造给出度 k+K−1 和实际最大重数 μ=K。本次录入范围在第四条。\n第四条 “The resulting graphs are distance-regular.” 本题完整录入。量化定理 4.1 允许的每个设计及每个正整数 K，固定距离正则性的肯定式。\n§6.5 在第 20 页起首，第 21 页列 Problem 1–5（paper.txt 第 982–1017 行）。\n“Problem 1. Other symmetric designs.” 探索其他有受控交集的关联结构，要求唯一最短路，并限制内部指定点数以供团展开。本题覆盖定义 3.1 的构造。\n“Problem 2. Generalized point expansions.” 询问哪些非完全替换图保持距离并容许指定数目的最短路提升。本题用完全图替换。\n“Problem 3. Automorphism groups.” 要求研究完整自同构群及设计自同构的延拓。原文给出由设计自同构诱导的作用，并指出各点团内部对称群的直积是图自同构群的子群。本题求交数性质。\n“Problem 4. Connectivity and structural properties.” 原问 “Investigate vertex-connectivity, edge-connectivity, girth, and other structural properties of the\nconstructed families.” 固定 Trureturing 档案 df8a8689b652e29849428fe13f24bf6e06fe5f96 对应 L4H-20261214-224145-27FB-ExpandedFlagGraphConnectivityAndGirth。它记载 symmetricDesign_connectivity 对三个具名量 κ=k、λ_edge=min(k+K−1,k(k−1))、girth=3 的结论及点、边连通度个别源绑定的未决状态。泛称的其他性质留待各自论证。本题录入 §6.4 第四条。\n“Problem 5. Classification through design parameters.” 询问是否用 v,k,λ,K 找到其他正则 K-测地线图的结构限制。本题求给定构造族的交数性质。",
+      "source_statement": "Carlos E. Frasser，From Projective Planes to Symmetric Designs: Regular K-Geodetic Graphs via Clique-Expansion of Flag Graphs，arXiv:2612.17499v1（2026）。印刷及 PDF 第 20 页 §6.4 第四个未编号条目，paper.txt 第 967 行逐字为 “The resulting graphs are distance-regular.” 第 961 行 “In particular, it does not prove that:” 给出提问语境。"
+    },
+    "dependencies": "固定 arXiv:2612.17499v1 PDF、逐行文本、Trureturing 档案、第三版双语 README、Target 和同版管理详情。双语公式与前版证据引用的 46 条 KaTeX MathML 对齐。定义 3.1 和定理 4.1(ii) 的开邻域给独立交集计数所需的全部边信息。定理 3.2、4.1(iv)、(v) 用于说明构造的既有最短路性质。",
+    "domains": "P 与 B 分别是有限点类型、有限区组类型。I:P→B→Prop 容许任意关联关系，再以设计公理限制。K,k,i,j 都是自然数，K≥1、k≥3。展开图是有限无向简单图，交数函数的第三参数是端点距，固定图内只有该参数及两个半径决定计数。",
+    "nonvacuity": "§1.3 的 Fano 七个三元组共有 21 个互异无序点对，穷尽七点的 21 对，且有七点七块，k=3。K=1 有 7+21=28 个顶点，度为 3。B₁ 的混合边和同块旗边各给 0 与 1 个共同邻点，足以否证完整全称式。",
+    "preparer": "site-publication-8a0ea639921ac1e0061778da35ad7ed5d85ed49b",
+    "reviewer": "site-review-rIbobVrveqhJJm-r6dXH-og7G-GgODB573BbfZXhq08",
+    "source_sha256": "32cf33a00e86d9d570a3f79061903143aace398d97796adab51249bd30eaf503",
+    "target_digest": "a4ab7ee0d2a0f21309471aa5fa7a73531ab90a6d94476ad01d7fad4781d9f563"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Carlos E. Frasser"
+    ],
+    "locator": "Section 6.4, fourth item, printed and PDF page 20.",
+    "path": "README.md",
+    "prior_credit": "Carlos E. Frasser gives the construction in Definition 3.1 and poses this classification question in Section 6.4.",
+    "revision": "8a0ea639921ac1e0061778da35ad7ed5d85ed49b",
+    "sha256": "32cf33a00e86d9d570a3f79061903143aace398d97796adab51249bd30eaf503"
+  },
+  "source_digest": "32cf33a00e86d9d570a3f79061903143aace398d97796adab51249bd30eaf503",
+  "sources": {
+    "README.md": {
+      "sha256": "32cf33a00e86d9d570a3f79061903143aace398d97796adab51249bd30eaf503"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nuniverse u v w\n\nabbrev FrasserFlag {P : Type u} {B : Type v} (I : P → B → Prop) :=\n  {f : P × B // I f.1 f.2}\n\nabbrev FrasserExpandedFlagVertex {P : Type u} {B : Type v} (I : P → B → Prop) (K : ℕ) :=\n  (P × Fin K) ⊕ FrasserFlag I\n\nabbrev frasserExpandedFlagAdj {P : Type u} {B : Type v} {I : P → B → Prop} {K : ℕ} :\n    FrasserExpandedFlagVertex I K → FrasserExpandedFlagVertex I K → Prop\n  | .inl x, .inl y => x.1 = y.1 ∧ x ≠ y\n  | .inl x, .inr f => x.1 = f.val.1\n  | .inr f, .inl x => x.1 = f.val.1\n  | .inr f, .inr g => f.val.2 = g.val.2 ∧ f ≠ g\n\nabbrev frasserExpandedFlagGraph {P : Type u} {B : Type v} (I : P → B → Prop) (K : ℕ) :\n    SimpleGraph (FrasserExpandedFlagVertex I K) where\n  Adj := frasserExpandedFlagAdj\n  symm := ⟨by\n    rintro (x | f) (y | g) h\n    · exact ⟨h.1.symm, h.2.symm⟩\n    · exact h\n    · exact h\n    · exact ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨by rintro (x | f) h <;> exact h.2 rfl⟩\n\n/-- Distance regularity of a finite simple graph via its intersection numbers. -/\ndef frasserIsDistanceRegular {V : Type w} (G : SimpleGraph V) : Prop :=\n  G.Connected ∧\n    ∃ intersectionNumbers : ℕ → ℕ → ℕ → ℕ,\n      ∀ (x y : V) (i j : ℕ),\n        Nat.card {z : V // G.dist x z = i ∧ G.dist y z = j} =\n          intersectionNumbers i j (G.dist x y)\n\n/-- The affirmative claim in Frasser, §6.4, fourth bullet. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (P : Type u) (B : Type v) (I : P → B → Prop) (K k : ℕ)\n    [Fintype P] [Finite B] [Nonempty P],\n    Nat.card P = Nat.card B →\n    3 ≤ k →\n    (∀ ⦃p q : P⦄, p ≠ q → ∃! b : B, I p b ∧ I q b) →\n    (∀ b : B, Nat.card {p : P // I p b} = k) →\n    0 < K →\n    frasserIsDistanceRegular (frasserExpandedFlagGraph I K)\n",
+    "state": "preparing",
+    "target_digest": "a4ab7ee0d2a0f21309471aa5fa7a73531ab90a6d94476ad01d7fad4781d9f563"
+  },
+  "target_id": "proposition"
+}
